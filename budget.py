@@ -3,7 +3,7 @@ import customtkinter as ctk
 # build the window object, sort of like a blank canvas
 app = ctk.CTk()
 app.title("Budget Tracker") # sets the title bar text
-app.geometry("600x400") # sets the window size
+app.geometry("800x600") # sets the window size
 app.grid_columnconfigure(0, weight=1)
 app.grid_columnconfigure(1, weight=1) # tells both columns to share the space evenly, centers content
 app.grid_columnconfigure(2, weight=1)
@@ -25,10 +25,25 @@ def add_expense():
         return
     amount = float(amount)
     category = category_var.get()
-    expenses.append(amount)
-    expenses_box.insert("end", f"${amount:.2f}" + "\n") # convert amount to string just for displaying it
+
+    # save expense as category and amount
+    # use a dictionary with two keys: category and amount
+    expense = {"category": category, "amount": amount}
+    expenses.append(expense)
+
+    # insert expenses into the frame
+    row_frame = ctk.CTkFrame(scroll_frame, fg_color="transparent")
+    row_frame.pack(fill="x", padx=5, pady=2) # fill=x makes the row stretch the whole width
+
+    # now two labels side by side, one for cat, one for amount
+    cat_label = ctk.CTkLabel(row_frame, text=expense["category"], width=150, anchor="w")
+    cat_label.pack(side="left")
+
+    amt_label = ctk.CTkLabel(row_frame, text=f"${expense['amount']:.2f}", width=100, anchor="w")
+    amt_label.pack(side="left", padx=(2, 0))
+
     amount_entry.delete(0, "end") # clears the field when the button is pressed
-    total = sum(expenses)
+    total = sum(expense["amount"] for expense in expenses)
     total_label.configure(text=f"Total: ${total:.2f}")  # f-string, a way to embed variables directly into text
                                                         # the :.2f part formats the number to always show 2 decimal places
 
@@ -65,13 +80,25 @@ add_button.pack(side="left", padx=5)
 error_label = ctk.CTkLabel(app, text="", text_color="red", font=("Arial", 12), width=200)
 error_label.grid(row=3, column=0, columnspan=3, pady=2)
 
-# create a textbox to print the expense input into
-expenses_box = ctk.CTkTextbox(app, width=400, height=200)
-expenses_box.grid(row=4, column=0, columnspan=3, pady=(2, 10))
+# frame for the expenses list
+header_frame = ctk.CTkFrame(app, fg_color="transparent")
+header_frame.grid(row=4, column=0, columnspan=3, padx=20, sticky="ew") # ew stretches the frame to sill the full width of its columns
+
+# create labels for category and amount
+category_header = ctk.CTkLabel(header_frame, text="Category", font=("Arial", 13, "bold"), width=150, anchor="w") # anchor w aligns the label text left inside its fixed width
+category_header.pack(side="left", padx=5)
+
+amount_header = ctk.CTkLabel(header_frame, text="Amount", font=("Arial", 13, "bold"), width=100, anchor="w")
+amount_header.pack(side="left", padx=(0, 5))
+
+# insert a scrolling frame where our expenses will be
+# fg_color sets the frame's color, corner_radius changes it from the default rounded corners to a basic rectangle
+scroll_frame = ctk.CTkScrollableFrame(app, width=400, height=200, fg_color=("gray90", "gray17"), corner_radius=0)
+scroll_frame.grid(row=5, column=0, columnspan=3, padx=20, pady=(0, 10), sticky="ew")
 
 # add a total amount for expenses
 total_label = ctk.CTkLabel(app, text="Total: $0.00", font=("Arial", 16, "bold"))
-total_label.grid(row=5, column=0, columnspan=3, pady=10)
+total_label.grid(row=6, column=0, columnspan=3, pady=10)
 
 # start the app running, without this the window would flash open then
 # close right away. mainloop keeps it open and listens for input
